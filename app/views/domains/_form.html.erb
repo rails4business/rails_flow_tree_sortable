@@ -1,0 +1,88 @@
+
+<%= form_with(model: [@creator_world, domain], class: "domain-form") do |form| %>
+  <% if domain.errors.any? %>
+    <div class="error-container">
+      <h3>Ci sono errori nel salvataggio:</h3>
+      <ul>
+        <% domain.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <%= form.label :hostname, "Hostname / Dominio (es. client.com)" %>
+      <%= form.text_field :hostname, placeholder: "client.com", required: true, class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :canonical_host, "Canonical Host (es. www.client.com)" %>
+      <%= form.text_field :canonical_host, placeholder: "www.client.com", class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :locale, "Lingua locale" %>
+      <%= form.text_field :locale, placeholder: "it", required: true, class: "form-input" %>
+    </div>
+
+    <div class="form-group" style="display: flex; flex-direction: row; gap: 1rem; align-items: center; margin-top: 1.5rem;">
+      <div class="form-checkbox-group" style="flex: 1;">
+        <%= form.check_box :active, class: "form-checkbox" %>
+        <%= form.label :active, "Attivo" %>
+      </div>
+
+      <div class="form-checkbox-group" style="flex: 1;">
+        <%= form.check_box :primary, class: "form-checkbox" %>
+        <%= form.label :primary, "Primario" %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :creator_world_id, "CreatorWorld Collegato" %>
+      <% if domain.creator_world_id.present? %>
+        <%= form.hidden_field :creator_world_id %>
+        <input type="text" class="form-input" value="<%= domain.creator_world&.name || CreatorWorld.find_by(id: domain.creator_world_id)&.name %>" readonly disabled style="background: #e2e8f0; cursor: not-allowed;" />
+      <% else %>
+        <%= form.collection_select :creator_world_id, @creator_worlds, :id, :name, { prompt: "Seleziona un CreatorWorld" }, { required: true, class: "form-input" } %>
+      <% end %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :node_id, "Nodo Radice / Entry Point" %>
+      <%= form.text_field :node_id,
+        value: (domain.node.present? ? "##{domain.node.id} - #{domain.node.title} (#{domain.node.creator_world.name})" : ""),
+        list: "domain-node-options",
+        placeholder: "Fallback a creator",
+        autocomplete: "off",
+        class: "form-input" %>
+
+      <datalist id="domain-node-options">
+        <% @nodes.each do |node| %>
+          <option value="#<%= node.id %> - <%= node.title %> (<%= node.creator_world.name %>)"></option>
+        <% end %>
+      </datalist>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :target_controller, "Target Controller (Custom Page)" %>
+      <%= form.text_field :target_controller, placeholder: "pages", class: "form-input" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :target_action, "Target Action (Custom Page)" %>
+      <%= form.text_field :target_action, placeholder: "home", class: "form-input" %>
+    </div>
+
+    <div class="form-group full-width">
+      <%= form.label :settings, "Impostazioni JSON (Avanzate)" %>
+      <%= form.text_area :settings, value: (domain.settings.is_a?(Hash) ? JSON.pretty_generate(domain.settings) : domain.settings), rows: 6, placeholder: "{\n  \"theme\": \"blue\",\n  \"features\": {\n    \"comments\": true\n  }\n}", class: "form-input", style: "font-family: monospace;" %>
+    </div>
+  </div>
+
+  <div class="form-actions">
+    <%= link_to "Annulla", creator_world_path(@creator_world), class: "btn-secondary", style: "line-height: 2.2;" %>
+    <%= form.submit "Salva Dominio", class: "btn-primary" %>
+  </div>
+<% end %>

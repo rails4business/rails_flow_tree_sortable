@@ -1,0 +1,25 @@
+<% content_for :full_screen, true %>
+
+<div class="node-editor-page">
+  <header class="node-editor-header">
+    <div>
+      <%= link_to "← Torna all’albero",
+        @parent ? tree_creator_world_node_path(@creator_world, @parent.root) : creator_world_nodes_path(@creator_world),
+        class: "text-sm font-semibold text-blue-600" %>
+
+      <h1 class="mt-2 text-2xl font-bold text-slate-950">
+        Nuovo nodo
+      </h1>
+    </div>
+
+    <% if @parent %>
+      <span class="rounded-md bg-slate-100 px-3 py-2 text-sm font-semibold text-slate-600">
+        Figlio di <%= @parent.title %>
+      </span>
+    <% end %>
+  </header>
+
+  <div class="node-editor-shell">
+    <%= render "form", node: @node %>
+  </div>
+</div>

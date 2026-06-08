@@ -1,0 +1,20 @@
+one:
+  title: "Root Node"
+  slug: "root-node"
+  content_type: "node"
+  creator_world: one
+  position: 1
+  depth: 0
+  status: "published"
+  visibility: "public"
+
+two:
+  title: "Child Node"
+  slug: "child-node"
+  content_type: "node"
+  creator_world: one
+  parent: one
+  position: 1
+  depth: 1
+  status: "published"
+  visibility: "public"

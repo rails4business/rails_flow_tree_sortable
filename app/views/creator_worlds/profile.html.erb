@@ -1,0 +1,241 @@
+<div class="admin-page">
+  <div class="admin-container">
+    
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs-nav">
+      <%= link_to "← Mondi Creator", creator_worlds_path %>
+      <span style="margin: 0 0.5rem; color: #cbd5e1;">/</span>
+      <%= link_to @creator_world.display_name, creator_world_path(@creator_world) %>
+      <span style="margin: 0 0.5rem; color: #cbd5e1;">/</span>
+      <span style="color: #64748b;">Albero (Nodi Radice)</span>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+      <div>
+        <div style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0.5rem;">
+          <span class="badge primary">
+            <%= creator_world_avatar_tag(@creator_world) %> Creator
+          </span>
+          <span class="badge <%= @creator_world.active? ? 'active' : 'inactive' %>">
+            <%= @creator_world.active? ? @creator_world.status.humanize : "Non attivo" %>
+          </span>
+        </div>
+        
+        <% if @creator_world.description.present? %>
+          <p style="color: #64748b; margin: 0.5rem 0 0 0; max-width: 800px; line-height: 1.5;"><%= @creator_world.description %></p>
+        <% end %>
+      </div>
+      
+      <div class="action-cell">
+        <%= link_to "Portfolio pubblico", creator_world_path(@creator_world), class: "btn-secondary" %>
+        <%= link_to "Modifica info", edit_creator_world_path(@creator_world), class: "btn-secondary" %>
+        <%= link_to "+ Nuovo root node", new_creator_world_node_path(@creator_world), class: "btn-primary" %>
+      </div>
+    </header>
+
+    <div class="info-grid">
+      <div class="dashboard-card" style="margin-bottom: 0;">
+        <h3 class="card-title">Dettagli Creator</h3>
+
+        <div class="context-item">
+          <div class="context-label">Stato Pubblicazione</div>
+          <div class="context-value">
+            <span class="badge <%= @creator_world.status == 'published' ? 'active' : (@creator_world.status == 'draft' ? 'draft' : 'inactive') %>">
+              <%= @creator_world.status.humanize %>
+            </span>
+          </div>
+        </div>
+
+        <div class="context-item">
+          <div class="context-label">Stato Attività</div>
+          <div class="context-value">
+            <% if @creator_world.active? %>
+              <span class="status-dot active"></span>Attivo
+            <% else %>
+              <span class="status-dot inactive"></span>Non Attivo
+            <% end %>
+          </div>
+        </div>
+
+        <div class="context-item">
+          <div class="context-label">Slug URL</div>
+          <div class="context-value highlight">
+            /<%= @creator_world.slug %>
+          </div>
+        </div>
+
+        <% if @creator_world.description.present? %>
+          <div class="context-item">
+            <div class="context-label">Descrizione</div>
+            <div class="context-value" style="font-size: 0.9375rem; line-height: 1.5; color: #475569;">
+              <%= @creator_world.description %>
+            </div>
+          </div>
+        <% end %>
+      </div>
+
+      <div class="dashboard-card" style="margin-bottom: 0;">
+        <h3 class="card-title">Proprietario</h3>
+
+        <div class="context-item">
+          <div class="context-label">Owner Type</div>
+          <div class="context-value">
+            <%= @creator_world.owner_type.presence || "Nessuno (Piattaforma/Superadmin)" %>
+          </div>
+        </div>
+
+        <div class="context-item">
+          <div class="context-label">Owner ID</div>
+          <div class="context-value">
+            <%= @creator_world.owner_id.presence || "-" %>
+          </div>
+        </div>
+
+        <div class="context-item">
+          <div class="context-label">Accesso gestione</div>
+          <div class="context-value">
+            Creator del mondo e superadmin.
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats summary row -->
+    <div class="stats-grid" style="grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); margin-bottom: 2rem;">
+      <div class="dashboard-card" style="margin-bottom: 0; padding: 1.25rem;">
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Nodi Radice (Roots)</span>
+        <div style="font-size: 2rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= @root_nodes_count %></div>
+      </div>
+      <div class="dashboard-card" style="margin-bottom: 0; padding: 1.25rem;">
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Nodi Totali</span>
+        <div style="font-size: 2rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= @creator_world.nodes.count %></div>
+      </div>
+      <div class="dashboard-card" style="margin-bottom: 0; padding: 1.25rem;">
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Nodi Pubblici</span>
+        <div style="font-size: 2rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= @public_nodes_count %></div>
+      </div>
+      <div class="dashboard-card" style="margin-bottom: 0; padding: 1.25rem;">
+        <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Domini</span>
+        <div style="font-size: 2rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= @domains.count %></div>
+      </div>
+    </div>
+
+    <div class="table-card" style="margin-top: 2rem;">
+      <div class="table-header">
+        <h2>I progetti</h2>
+        <% if flow_tree_superadmin? %>
+          <%= link_to "+ Nuovo dominio", new_creator_world_domain_path(@creator_world), class: "btn-primary" %>
+        <% end %>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Hostname</th>
+              <th>Canonical Host</th>
+              <th>Lingua</th>
+              <th>Stato</th>
+              <th>Primario</th>
+              <th>Nodo Radice</th>
+              <% if flow_tree_superadmin? %>
+                <th>Azioni</th>
+              <% end %>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @domains.any? %>
+              <% @domains.each do |domain| %>
+                <tr>
+                  <td style="font-weight: 600; color: #0f172a;"><%= domain.hostname %></td>
+                  <td><%= domain.canonical_host.presence || "-" %></td>
+                  <td><code><%= domain.locale %></code></td>
+                  <td>
+                    <span class="badge <%= domain.active? ? 'active' : 'inactive' %>">
+                      <%= domain.active? ? "attivo" : "disattivo" %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if domain.primary? %>
+                      <span class="badge primary" style="font-size: 0.7rem;">Primary</span>
+                    <% else %>
+                      <span style="color: #94a3b8;">-</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if domain.node.present? %>
+                      <span style="color: #0284c7; font-weight: 500;">
+                        #<%= domain.node.id %> - <%= domain.node.title %>
+                      </span>
+                    <% else %>
+                      <span style="color: #64748b;">Fallback al Creator</span>
+                    <% end %>
+                  </td>
+                  <% if flow_tree_superadmin? %>
+                    <td class="action-cell">
+                      <%= link_to "Visualizza", creator_world_domain_path(@creator_world, domain), class: "btn-secondary" %>
+                      <%= link_to "Modifica", edit_creator_world_domain_path(@creator_world, domain), class: "btn-secondary" %>
+                      <%= link_to "Elimina", creator_world_domain_path(@creator_world, domain), data: { turbo_method: :delete, turbo_confirm: "Sei sicuro di voler eliminare questo dominio?" }, class: "btn-danger" %>
+                    </td>
+                  <% end %>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="<%= flow_tree_superadmin? ? 7 : 6 %>" style="text-align: center; padding: 3rem; color: #64748b;">
+                  Nessun dominio associato a questo CreatorWorld.
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Root Nodes Grid Section -->
+    <h2 style="font-size: 1.5rem; font-weight: 600; color: #0f172a; margin: 2rem 0 1rem 0;">Elenco Nodi Radice</h2>
+    
+    <div class="stats-grid">
+      <% @roots.each do |node| %>
+        <article class="dashboard-card" style="display: flex; flex-direction: column; justify-content: space-between; margin-bottom: 0;">
+          <div>
+            <span class="badge primary" style="font-size: 0.7rem; margin-bottom: 0.5rem; text-transform: uppercase;">
+              Root Node
+            </span>
+            <h3 style="font-size: 1.15rem; font-weight: 700; color: #0f172a; margin: 0 0 0.5rem 0; word-break: break-all;">
+              <%= node.title %>
+            </h3>
+            
+            <% if node.description.present? %>
+              <p style="font-size: 0.875rem; color: #64748b; margin: 0.5rem 0 1rem 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; min-height: 3.9rem;">
+                <%= node.description %>
+              </p>
+            <% else %>
+              <div style="height: 4rem;"></div>
+            <% end %>
+          </div>
+
+          <div>
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 1rem; font-size: 0.75rem; font-weight: 600; color: #64748b;">
+              <span style="background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">Figli: <%= node.children.count %></span>
+              <span style="background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 0.25rem;">Posizione: <%= node.position || 0 %></span>
+            </div>
+
+            <div class="action-cell" style="justify-content: stretch;">
+              <%= link_to "Albero", tree_creator_world_node_path(@creator_world, node), class: "btn-primary", style: "flex: 1; text-align: center; justify-content: center;" %>
+              <%= link_to "Scheda", node_path(node), class: "btn-secondary", style: "flex: 1; text-align: center; justify-content: center;" %>
+            </div>
+          </div>
+        </article>
+      <% end %>
+
+      <% if @roots.empty? %>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #64748b;" class="table-card">
+          Nessun nodo radice configurato per questo Creator World. Clicca su "+ Nuovo root node" per iniziarne uno.
+        </div>
+      <% end %>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,142 @@
+<%= form_with(model: [@creator_world, node], class: "node-editor-form") do |form| %>
+  <%= form.hidden_field :parent_id %>
+  <%= form.hidden_field :creator_world_id if node.parent_id.present? %>
+
+  <% if node.errors.any? %>
+    <div class="node-editor-errors">
+      <p class="font-semibold">Controlla questi campi:</p>
+
+      <ul>
+        <% node.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="node-compose-layout">
+    <section class="node-compose-main">
+      <div class="node-title-field">
+        <%= form.label :title, "Titolo", class: "sr-only" %>
+        <%= form.text_field :title,
+          class: "node-title-input",
+          autofocus: true,
+          placeholder: "Titolo del nodo" %>
+      </div>
+
+      <div class="node-description-field">
+        <%= form.label :description, "Descrizione", class: "sr-only" %>
+        <%= form.text_area :description,
+          rows: 2,
+          class: "node-description-input",
+          placeholder: "Descrizione breve opzionale" %>
+      </div>
+
+      <%= form.fields_for :content do |content_form| %>
+        <%= content_form.hidden_field :editor, value: "markdown" %>
+        <%= content_form.hidden_field :format, value: "markdown" %>
+
+        <div class="node-content-field">
+          <div class="node-content-toolbar">
+            <span>Markdown</span>
+            <span>EasyMDE</span>
+          </div>
+
+          <%= content_form.text_area :body_md,
+            rows: 24,
+            class: "node-body-input",
+            data: { controller: "markdown-editor" },
+            placeholder: "# Titolo\n\nScrivi qui il contenuto del nodo." %>
+        </div>
+
+      <% end %>
+    </section>
+
+    <aside class="node-compose-sidebar">
+      <section class="node-side-section">
+        <h2>Impostazioni</h2>
+
+        <div class="node-field">
+          <span class="text-sm font-bold text-slate-700">CreatorWorld</span>
+          <p class="node-side-note">
+            <%= @creator_world.display_name %>
+          </p>
+        </div>
+
+        <div class="node-field">
+          <%= form.label :slug, "Slug" %>
+          <%= form.text_field :slug, class: "node-input", placeholder: "auto dal titolo" %>
+        </div>
+
+        <div class="node-field">
+          <%= form.label :node_type, "Tipo nodo" %>
+          <%= form.select :node_type,
+            %w[node folder page note section document],
+            {},
+            class: "node-input" %>
+        </div>
+
+        <div class="node-field">
+          <%= form.label :view_type, "Vista" %>
+          <%= form.select :view_type,
+            %w[default document card gallery],
+            {},
+            class: "node-input" %>
+        </div>
+
+        <div class="node-field">
+          <%= form.label :status, "Stato" %>
+          <%= form.select :status,
+            Node::STATUSES.map { |status| [status.humanize, status] },
+            {},
+            class: "node-input" %>
+        </div>
+
+        <div class="node-field">
+          <%= form.label :visibility, "Visibilita" %>
+          <%= form.select :visibility,
+            Node::VISIBILITIES.map { |visibility| [visibility.humanize, visibility] },
+            {},
+            class: "node-input" %>
+        </div>
+      </section>
+
+      <%= form.fields_for :content do |content_form| %>
+        <section class="node-side-section">
+          <h2>Sorgente</h2>
+
+          <p class="node-side-note">
+            Il contenuto viene salvato come Markdown.
+          </p>
+
+          <div class="node-field">
+            <%= content_form.label :source_path, "Percorso file" %>
+            <%= content_form.text_field :source_path,
+              class: "node-input",
+              placeholder: "docs/guide/intro.md" %>
+          </div>
+        </section>
+      <% end %>
+
+      <details class="node-side-section node-advanced-panel">
+        <summary>Legacy</summary>
+
+        <div class="node-field">
+          <%= form.label :content_type, "Tipo legacy" %>
+          <%= form.select :content_type,
+            %w[world sea nautical_chart archipelago island island_part metro_map metro_line metro_station experience page],
+            {},
+            class: "node-input" %>
+        </div>
+      </details>
+    </aside>
+  </div>
+
+  <footer class="node-editor-actions">
+    <%= link_to "Annulla",
+      node.persisted? ? tree_creator_world_node_path(@creator_world, node) : creator_world_nodes_path(@creator_world),
+      class: "node-secondary-button" %>
+
+    <%= form.submit "Salva", class: "node-primary-button" %>
+  </footer>
+<% end %>

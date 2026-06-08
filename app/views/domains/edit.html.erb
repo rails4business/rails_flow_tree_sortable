@@ -1,0 +1,23 @@
+<div class="admin-page">
+  <div class="admin-container">
+    <div class="breadcrumbs-nav">
+      <%= link_to "← #{@creator_world.name}", creator_world_path(@creator_world) %>
+    </div>
+    
+    <header class="admin-header">
+      <h1>Modifica Dominio</h1>
+      <div class="action-cell">
+        <% if (domain_preview_path = flowtree_configured_domain_path(@domain)).present? %>
+          <%= link_to "Apri destinazione", domain_preview_path, class: "btn-secondary" %>
+        <% else %>
+          <span class="btn-secondary" aria-disabled="true" style="opacity: 0.6; cursor: not-allowed;">Destinazione non configurata</span>
+        <% end %>
+        <% if @domain.node.present? %>
+          <%= link_to "Modifica nodo", edit_creator_world_node_path(@creator_world, @domain.node), class: "btn-secondary" %>
+        <% end %>
+      </div>
+    </header>
+
+    <%= render "form", domain: @domain %>
+  </div>
+</div>

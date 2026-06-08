@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html>
+  <head>
+    <title><%= content_for(:title) || "Flowpulse V 5" %></title>
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="application-name" content="Flowpulse V 5">
+    <meta name="mobile-web-app-capable" content="yes">
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+
+    <%= yield :head %>
+
+    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
+    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
+
+    <link rel="icon" href="/icon.png" type="image/png">
+    <link rel="icon" href="/icon.svg" type="image/svg+xml">
+    <link rel="apple-touch-icon" href="/icon.png">
+
+    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <%= stylesheet_link_tag "normalize", "tailwind", "application", "data-turbo-track": "reload" %>
+    <%= javascript_importmap_tags %>
+    <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              blue: '#2563eb',
+              dark: '#0f172a'
+            }
+          }
+        }
+      }
+    }
+  </script>
+  </head>
+
+  <body data-layout="dashboard" class="bg-slate-50 text-slate-900">
+    <% dashboard_context = dashboard_aside_context(dashboard_current_section) %>
+
+    <div class="min-h-screen">
+      <div
+        id="sidebarOverlay"
+        data-dashboard-overlay
+        class="fixed inset-0 z-30 hidden bg-slate-900/50 lg:hidden"
+        aria-hidden="true"
+      ></div>
+
+      <aside
+        id="sidebar"
+        data-dashboard-sidebar
+        class="fixed inset-y-0 left-0 z-40 flex w-72 -translate-x-full flex-col border-r border-slate-200 bg-white transition-transform duration-300 ease-in-out lg:translate-x-0"
+        aria-label="Sidebar"
+      >
+        <%= render "shared/dashboard/sidebar", current_section: dashboard_current_section %>
+      </aside>
+      
+
+      <div data-dashboard-frame class="min-w-0 lg:pl-72">
+        <header data-dashboard-topbar class="sticky top-0 z-20 flex h-16 items-center justify-between border-b border-slate-200 bg-white/90 px-4 backdrop-blur md:px-6 lg:px-8">
+          <%= render "shared/dashboard/topbar", dashboard_context: dashboard_context %>
+        </header>
+
+        <% if notice = flash[:notice] %>
+          <div class="px-4 pt-4 lg:px-8">
+            <p class="rounded-lg border border-green-200 bg-green-50 px-4 py-3 text-sm font-medium text-green-700"><%= notice %></p>
+          </div>
+        <% end %>
+
+        <% if alert = flash[:alert] %>
+          <div class="px-4 pt-4 lg:px-8">
+            <p class="rounded-lg border border-red-200 bg-red-50 px-4 py-3 text-sm font-medium text-red-700"><%= alert %></p>
+          </div>
+        <% end %>
+
+        <main data-dashboard-main class="min-h-[calc(100vh-4rem)] min-w-0 p-4 md:p-6 lg:p-8">
+          <%= yield %>
+        </main>
+      </div>
+    </div>
+
+    <script>
+      (() => {
+        const sidebar = document.getElementById("sidebar");
+        const overlay = document.getElementById("sidebarOverlay");
+        const openButton = document.getElementById("openSidebarButton");
+        const closeButton = document.getElementById("closeSidebarButton");
+
+        const open = () => {
+          sidebar?.classList.remove("-translate-x-full");
+          sidebar?.classList.add("translate-x-0");
+          overlay?.classList.remove("hidden");
+          document.body.classList.add("overflow-hidden");
+          overlay?.setAttribute("aria-hidden", "false");
+        };
+
+        const close = () => {
+          sidebar?.classList.remove("translate-x-0");
+          sidebar?.classList.add("-translate-x-full");
+          overlay?.classList.add("hidden");
+          document.body.classList.remove("overflow-hidden");
+          overlay?.setAttribute("aria-hidden", "true");
+        };
+
+        openButton?.addEventListener("click", open);
+        closeButton?.addEventListener("click", close);
+        overlay?.addEventListener("click", close);
+        document.addEventListener("keydown", (event) => {
+          if (event.key === "Escape") close();
+        });
+      })();
+    </script>
+  </body>
+</html>

@@ -1,0 +1,97 @@
+<div class="admin-page">
+
+  <div class="admin-container">
+    
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs-nav">
+      <%= link_to "← Superadmin Dashboard", superadmin_dashboard_path %>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+      <div>
+        <h1>Gestione Domini</h1>
+        <p style="color: #64748b; margin: 0.25rem 0 0 0;">Configura i domini multi-tenant collegati all'albero</p>
+      </div>
+    </header>
+
+    <!-- Domains Table -->
+    <div class="table-card">
+      <div style="overflow-x: auto;">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Host Principale</th>
+              <th>Canonical Host</th>
+              <th>Locale</th>
+              <th>Stato</th>
+              <th>Primary</th>
+              <th>Creator World</th>
+              <th>Nodo Radice</th>
+              <th>Target Custom</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @domains.any? %>
+              <% @domains.each do |domain| %>
+                <tr>
+                  <td style="font-weight: 600; color: #0f172a;"><%= domain.hostname %></td>
+                  <td><%= domain.canonical_host.presence || "-" %></td>
+                  <td><code><%= domain.locale %></code></td>
+                  <td>
+                    <span class="badge <%= domain.active? ? 'active' : 'inactive' %>">
+                      <%= domain.active? ? "attivo" : "disattivo" %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if domain.primary? %>
+                      <span class="badge primary">Primary</span>
+                    <% else %>
+                      <span style="color: #94a3b8;">-</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if domain.creator_world.present? %>
+                      <strong style="color: #4f46e5;"><%= domain.creator_world.name %></strong>
+                    <% else %>
+                      <span style="color: #94a3b8;">Nessuno</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if domain.node.present? %>
+                      <span style="color: #0284c7; font-weight: 500;">
+                        #<%= domain.node.id %> - <%= domain.node.title %>
+                      </span>
+                    <% else %>
+                      <span style="color: #94a3b8;">Fallback Radice</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if domain.target_controller.present? && domain.target_action.present? %>
+                      <code><%= domain.target_controller %>#<%= domain.target_action %></code>
+                    <% else %>
+                      <span style="color: #94a3b8;">Engine default</span>
+                    <% end %>
+                  </td>
+                  <td class="action-cell">
+                    <%= link_to "Visualizza", creator_world_domain_path(domain.creator_world, domain), class: "btn-secondary" %>
+                    <%= link_to "Modifica", edit_creator_world_domain_path(domain.creator_world, domain), class: "btn-secondary" %>
+                    <%= link_to "Elimina", creator_world_domain_path(domain.creator_world, domain), data: { turbo_method: :delete, turbo_confirm: "Sei sicuro di voler eliminare questo dominio?" }, class: "btn-danger" %>
+                  </td>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="9" style="text-align: center; padding: 3rem; color: #64748b;">
+                  Nessun dominio configurato. Clicca su "+ Nuovo Dominio" per iniziarne uno.
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

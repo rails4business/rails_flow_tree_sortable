@@ -1,0 +1,23 @@
+<nav class="flowtree-sidebar-nav">
+  <% flowtree_dashboard_sections.select { |section| section[:role] == current_section }.each do |section| %>
+    <section class="flowtree-sidebar-section <%= 'is-active' if section[:role] == current_section %>">
+      <div class="flowtree-sidebar-section-label"><%= section[:label] %></div>
+      <div class="flowtree-sidebar-items">
+        <% section[:items].each do |item| %>
+          <% if item[:path].present? %>
+            <% active = current_page?(item[:path]) rescue false %>
+            <%= link_to item[:path], class: "flowtree-sidebar-link #{'is-active' if active}" do %>
+              <span class="flowtree-sidebar-link-label"><%= item[:label] %></span>
+              <span class="flowtree-sidebar-link-description"><%= item[:description] %></span>
+            <% end %>
+          <% else %>
+            <div class="flowtree-sidebar-link is-disabled">
+              <span class="flowtree-sidebar-link-label"><%= item[:label] %></span>
+              <span class="flowtree-sidebar-link-description">Serve un CreatorWorld nel contesto.</span>
+            </div>
+          <% end %>
+        <% end %>
+      </div>
+    </section>
+  <% end %>
+</nav>

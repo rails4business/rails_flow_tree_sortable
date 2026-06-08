@@ -1,0 +1,21 @@
+<% content_for :full_screen, true %>
+
+<div class="node-editor-page">
+  <header class="node-editor-header">
+    <div>
+      <%= link_to "← Torna all’albero", tree_creator_world_node_path(@creator_world, @node),
+        class: "text-sm font-semibold text-blue-600" %>
+
+      <h1 class="mt-2 text-2xl font-bold text-slate-950">
+        <%= @node.title.presence || "Modifica nodo" %>
+      </h1>
+    </div>
+
+    <%= link_to "Apri albero", tree_creator_world_node_path(@creator_world, @node),
+      class: "rounded-md bg-slate-900 px-3 py-2 text-sm font-semibold text-white hover:bg-slate-800" %>
+  </header>
+
+  <div class="node-editor-shell">
+    <%= render "form", node: @node %>
+  </div>
+</div>

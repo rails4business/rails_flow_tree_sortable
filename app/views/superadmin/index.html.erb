@@ -1,0 +1,383 @@
+<div class="admin-page">
+  <div class="admin-container">
+    
+    <!-- Header -->
+    <header class="admin-header">
+      <div>
+        <h1>Superadmin Dashboard</h1>
+        <p style="color: #64748b; margin: 0.25rem 0 0 0;">Gestione e diagnostica dell'engine FlowTree</p>
+      </div>
+      <div class="badge primary">
+        🛠️ Master Control
+      </div>
+    </header>
+
+
+    <!-- Context Info & Diagnostics -->
+    <div class="info-grid">
+      <div class="dashboard-card">
+        <h3 class="card-title">🔌 Stato Multi-Tenancy</h3>
+        
+        <div class="context-item">
+          <div class="context-label">Dominio Attivo (Current.domain)</div>
+          <div class="context-value">
+            <% if current_domain.present? %>
+              <span class="status-dot active"></span><%= current_domain.host %>
+              <% if current_domain.host == "flowpulse.net" %>
+                <strong style="color: #4f46e5; font-size: 0.8125rem; margin-left: 0.5rem;">[MASTER DOMAIN]</strong>
+              <% end %>
+            <% else %>
+              <span class="status-dot inactive"></span>Nessuno (Standalone Fallback)
+            <% end %>
+          </div>
+        </div>
+
+        <div class="context-item">
+          <div class="context-label">Nodo Radice Attivo (Current.node)</div>
+          <div class="context-value">
+            <% if current_node.present? %>
+              <span class="highlight">#<%= current_node.id %> - <%= current_node.title %></span>
+              <div style="font-size: 0.75rem; color: #64748b; margin-top: 0.25rem;">
+                Slug: /<%= current_node.slug %>
+              </div>
+            <% else %>
+              <em>Tutto visibile (flowpulse.net o standalone)</em>
+            <% end %>
+          </div>
+        </div>
+
+        <!-- Simulation Override Widget -->
+        <div class="context-item" style="border: 1px dashed rgba(99, 102, 241, 0.3); background: rgba(99, 102, 241, 0.02); margin-top: 1rem; padding: 1rem; border-radius: 0.75rem;">
+          <div class="context-label" style="color: #4f46e5; font-weight: 700; display: flex; align-items: center; gap: 0.25rem;">
+            🎭 Simulatore Dominio
+          </div>
+          <div style="margin-top: 0.5rem;">
+            <% if session[:override_domain_id].present? %>
+              <div style="font-size: 0.875rem; color: #b45309; background: #fffbeb; border: 1px solid #fde68a; padding: 0.75rem; border-radius: 0.5rem; display: flex; align-items: center; justify-content: space-between; gap: 1rem;">
+                <span>Simulazione attiva: <strong><%= current_domain&.host %></strong></span>
+                <%= button_to "Resetta", superadmin_set_override_path(domain_id: nil), method: :post, class: "btn-secondary", style: "padding: 0.25rem 0.5rem; font-size: 0.75rem; border-radius: 0.25rem; cursor: pointer;" %>
+              </div>
+            <% else %>
+              <%= form_with(url: superadmin_set_override_path, method: :post, local: true, style: "display: flex; gap: 0.5rem; align-items: center;") do |f| %>
+                <%= f.select :domain_id, Domain.order(:hostname).map { |d| [d.hostname, d.id] }, { include_blank: "Seleziona dominio..." }, { class: "form-input", style: "padding: 0.5rem; font-size: 0.8125rem; flex: 1;" } %>
+                <%= f.submit "Simula", class: "btn-primary", style: "padding: 0.5rem 1rem; font-size: 0.8125rem; border-radius: 0.5rem; box-shadow: none; cursor: pointer;" %>
+              <% end %>
+            <% end %>
+          </div>
+        </div>
+
+      </div>
+
+      <div class="dashboard-card">
+        <h3 class="card-title">🔍 Info Host Applicazione</h3>
+        <div class="context-item">
+          <div class="context-label">Filtro Superadmin</div>
+          <div class="context-value">
+            <% if respond_to?(:current_user, true) %>
+              <span style="color: #16a34a; font-weight: 600;">Attivo</span> (Protezione attiva tramite <code>current_user</code>)
+            <% else %>
+              <span style="color: #ea580c; font-weight: 600;">Disattivato</span> (Standalone mode / Nessuna protezione attiva)
+            <% end %>
+          </div>
+        </div>
+        <div class="context-item">
+          <div class="context-label">Ambiente Rails</div>
+          <div class="context-value highlight">
+            <%= Rails.env %>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quick Stats -->
+    <div class="stats-grid">
+      <div class="dashboard-card">
+        <h3 class="card-title">🌍 Mondi Creator</h3>
+        <p class="card-value"><%= @creator_worlds.count %></p>
+      </div>
+      <div class="dashboard-card">
+        <h3 class="card-title">🔌 Domini Attivi</h3>
+        <p class="card-value"><%= @total_domains %></p>
+      </div>
+      <div class="dashboard-card">
+        <h3 class="card-title">🌿 Nodi Totali</h3>
+        <p class="card-value"><%= @total_nodes %></p>
+      </div>
+      <div class="dashboard-card">
+        <h3 class="card-title">📄 Contenuti</h3>
+        <p class="card-value"><%= @total_contents %></p>
+      </div>
+    </div>
+
+    <!-- Role Pages Map -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Pagine per Ruolo</h2>
+      </div>
+
+      <%
+        role_pages = [
+          {
+            role: "Superadmin",
+            pages: [
+              {
+                group: "Dashboard principale",
+                label: "Superadmin Dashboard",
+                path: superadmin_dashboard_path,
+                note: "Root standalone dell'engine: /. Nell'app host resta la root dell'app."
+              },
+              {
+                group: "Creator Worlds",
+                label: "Nuovo Creatore",
+                path: new_creator_world_path,
+                note: "Creazione nuovo CreatorWorld."
+              },
+              {
+                group: "Domini",
+                label: "Gestisci domini",
+                path: domains_path,
+                note: "Elenco e manutenzione domini."
+              },
+              {
+                group: "Domini",
+                label: "Nuovo dominio",
+                path: (@sample_creator_world.present? ? new_creator_world_domain_path(@sample_creator_world) : nil),
+                note: "Richiede un CreatorWorld nel contesto."
+              }
+            ]
+          },
+          {
+            role: "World Creator",
+            pages: [
+              {
+                group: "Profilo gestione mondo",
+                label: @sample_creator_world&.name || "Legacy CreatorWorld",
+                path: (@sample_creator_world.present? ? profile_creator_world_path(@sample_creator_world) : nil),
+                note: "Console riservata con dettagli, domini e gestione albero."
+              },
+              {
+                group: "Azioni nodi",
+                label: "Vista nodi",
+                path: (@sample_creator_world.present? ? creator_world_nodes_path(@sample_creator_world) : nil),
+                note: "Creazione e manutenzione dei contenuti del mondo."
+              },
+              {
+                group: "Azioni nodi",
+                label: "Nuovo nodo",
+                path: (@sample_creator_world.present? ? new_creator_world_node_path(@sample_creator_world) : nil),
+                note: "Crea un root node o un nodo nel CreatorWorld."
+              }
+            ]
+          },
+          {
+            role: "Utente Normale",
+            pages: [
+              {
+                group: "Elenco pubblico creator",
+                label: "Creator",
+                path: creator_worlds_path,
+                note: "Directory pubblica dei creator, con apertura verso il portfolio."
+              },
+              {
+                group: "Portfolio pubblico mondo",
+                label: @sample_creator_world&.name || "Legacy CreatorWorld",
+                path: (@sample_creator_world.present? ? creator_world_path(@sample_creator_world) : nil),
+                note: "Pagina pubblica del CreatorWorld con domini e riepilogo nodi."
+              },
+              {
+                group: "Pagina pubblica nodo",
+                label: @sample_public_node&.title || "CMondo",
+                path: (@sample_public_node.present? ? node_path(@sample_public_node) : nil),
+                note: "Pagina pubblica del nodo, visibile solo se pubblicato e pubblico."
+              }
+            ]
+          }
+        ]
+      %>
+
+      <div style="overflow-x: auto;">
+        <table class="dashboard-table role-pages-table">
+          <thead>
+            <tr>
+              <th>Ruolo</th>
+              <th>Area</th>
+              <th>Pagina</th>
+              <th>Path</th>
+              <th>Note</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% role_pages.each do |section| %>
+              <% section[:pages].each_with_index do |page, index| %>
+                <tr>
+                  <% if index.zero? %>
+                    <td rowspan="<%= section[:pages].size %>" class="role-pages-role">
+                      <span class="badge primary"><%= section[:role] %></span>
+                    </td>
+                  <% end %>
+                  <td><strong><%= page[:group] %></strong></td>
+                  <td>
+                    <% if page[:path].present? %>
+                      <%= link_to page[:label], page[:path], style: "font-weight: 700; color: #0f172a;" %>
+                    <% else %>
+                      <span style="font-weight: 700; color: #94a3b8;"><%= page[:label] %></span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <% if page[:path].present? %>
+                      <%= link_to page[:path], page[:path], style: "color: #0284c7; overflow-wrap: anywhere;" %>
+                    <% else %>
+                      <span style="color: #94a3b8;">Non disponibile</span>
+                    <% end %>
+                  </td>
+                  <td style="color: #64748b;"><%= page[:note] %></td>
+                </tr>
+              <% end %>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Creator Worlds Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Elenco Creator Worlds</h2>
+        <%= link_to new_creator_world_path, class: "btn-primary" do %>
+          <span>+ Nuovo CreatorWorld</span>
+        <% end %>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>ID</th>
+              <th>Nome</th>
+              <th>Slug</th>
+              <th>Owner</th>
+              <th>Stato</th>
+              <th>Attivo</th>
+              <th>Nodi Collegati</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @creator_worlds.any? %>
+              <% @creator_worlds.each do |world| %>
+                <tr>
+                  <td><strong>#<%= world.id %></strong></td>
+                  <td style="color: #0f172a; font-weight: 500;"><%= link_to world.name, profile_creator_world_path(world) %></td>
+                  <td><code><%= world.slug %></code></td>
+                  <td>
+                    <% if world.owner_type.present? %>
+                      <span style="font-size: 0.8125rem; background: #f1f5f9; padding: 0.25rem 0.5rem; border-radius: 0.25rem; border: 1px solid rgba(0,0,0,0.03); color: #475569;">
+                        <%= world.owner_type %> #<%= world.owner_id %>
+                      </span>
+                    <% else %>
+                      <em style="color: #64748b;">Nessuno</em>
+                    <% end %>
+                  </td>
+                  <td>
+                    <span class="status-badge <%= world.status %>">
+                      <%= world.status %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if world.active? %>
+                      <span style="color: #16a34a; font-weight: 600;">Sì</span>
+                    <% else %>
+                      <span style="color: #dc2626; font-weight: 600;">No</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <%= world.nodes.count %> nodi
+                  </td>
+                  <td class="action-cell">
+                    <%= link_to "Albero", profile_creator_world_path(world), class: "btn-secondary" %>
+                    <%= link_to "Profilo", creator_world_path(world), class: "btn-secondary" %>
+                  </td>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="8" style="text-align: center; padding: 2rem; color: #64748b;">
+                  Nessun CreatorWorld trovato nel database.
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- Domains Table -->
+    <div class="table-card">
+      <div class="table-header">
+        <h2>Elenco Domini (Simulazione)</h2>
+        <div class="action-cell">
+          <%= link_to "Gestisci Domini", domains_path, class: "btn-secondary" %>
+        </div>
+      </div>
+
+      <div style="overflow-x: auto;">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Host Principale</th>
+              <th>Canonical Host</th>
+              <th>Stato</th>
+              <th>Primary</th>
+              <th>Mondo</th>
+              <th>Nodo Radice</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @domains.any? %>
+              <% @domains.each do |domain| %>
+                <tr>
+                  <td style="font-weight: 600; color: #0f172a;"><%= domain.hostname %></td>
+                  <td><%= domain.canonical_host.presence || "-" %></td>
+                  <td>
+                    <span class="status-badge <%= domain.active? ? 'published' : 'archived' %>">
+                      <%= domain.active? ? "attivo" : "disattivo" %>
+                    </span>
+                  </td>
+                  <td>
+                    <% if domain.primary? %>
+                      <span style="color: #4f46e5; font-weight: 600;">Sì</span>
+                    <% else %>
+                      <span style="color: #94a3b8;">-</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <%= domain.creator_world&.name || "-" %>
+                  </td>
+                  <td>
+                    <% if domain.node.present? %>
+                      #<%= domain.node.id %> - <%= domain.node.title %>
+                    <% else %>
+                      <span style="color: #94a3b8;">Fallback Radice</span>
+                    <% end %>
+                  </td>
+                  <td class="action-cell">
+                    <%= link_to "Visualizza", creator_world_domain_path(domain.creator_world, domain), class: "btn-secondary" %>
+                    <%= link_to "Modifica", edit_creator_world_domain_path(domain.creator_world, domain), class: "btn-secondary" %>
+                  </td>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="7" style="text-align: center; padding: 2rem; color: #64748b;">
+                  Nessun dominio configurato.
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

@@ -1,0 +1,89 @@
+<div class="admin-page">
+  <div class="admin-container">
+    <div class="breadcrumbs-nav">
+      <%= link_to "← #{@creator_world.name}", creator_world_path(@creator_world) %>
+    </div>
+    
+    <header class="admin-header">
+      <h1>Dettagli Dominio</h1>
+      <div class="action-cell">
+        <% if (domain_preview_path = flowtree_configured_domain_path(@domain)).present? %>
+          <%= link_to "Apri destinazione", domain_preview_path, class: "btn-secondary" %>
+        <% else %>
+          <span class="btn-secondary" aria-disabled="true" style="opacity: 0.6; cursor: not-allowed;">Destinazione non configurata</span>
+        <% end %>
+        <% if @domain.node.present? %>
+          <%= link_to "Modifica nodo", edit_creator_world_node_path(@creator_world, @domain.node), class: "btn-secondary" %>
+        <% end %>
+        <%= link_to "Modifica", edit_creator_world_domain_path(@creator_world, @domain), class: "btn-primary" %>
+      </div>
+    </header>
+
+    <div class="table-card">
+      <table class="dashboard-table">
+        <tbody>
+          <tr>
+            <td style="font-weight: 600; width: 30%;">Hostname</td>
+            <td style="color: #0f172a; font-weight: 600;"><%= @domain.hostname %></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Canonical Host</td>
+            <td><%= @domain.canonical_host.presence || "Nessuno" %></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Locale</td>
+            <td><code><%= @domain.locale %></code></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Stato</td>
+            <td>
+              <span class="badge <%= @domain.active? ? 'active' : 'inactive' %>">
+                <%= @domain.active? ? "attivo" : "disattivo" %>
+              </span>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Primario</td>
+            <td><%= @domain.primary? ? "Sì" : "No" %></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Creator World</td>
+            <td>
+              <% if @domain.creator_world.present? %>
+                <strong><%= @domain.creator_world.name %></strong>
+              <% else %>
+                <span style="color: #94a3b8;">Nessuno</span>
+              <% end %>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Nodo Radice (Entry point)</td>
+            <td>
+              <% if @domain.node.present? %>
+                <span style="color: #0284c7; font-weight: 500;">
+                  #<%= @domain.node.id %> - <%= @domain.node.title %>
+                </span>
+              <% else %>
+                <span style="color: #94a3b8;">Fallback Radice Mondo</span>
+              <% end %>
+            </td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Target Controller</td>
+            <td><%= @domain.target_controller.presence || "-" %></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Target Action</td>
+            <td><%= @domain.target_action.presence || "-" %></td>
+          </tr>
+          <tr>
+            <td style="font-weight: 600;">Impostazioni JSON (Raw)</td>
+            <td>
+              <pre style="background: #f8fafc; padding: 1rem; border-radius: 0.5rem; border: 1px solid rgba(0,0,0,0.05); font-family: monospace; overflow-x: auto; margin: 0;"><%= JSON.pretty_generate(@domain.settings) rescue @domain.settings %></pre>
+            </td>
+          </tr>
+        </tbody>
+      </table>
+    </div>
+  </div>
+</div>

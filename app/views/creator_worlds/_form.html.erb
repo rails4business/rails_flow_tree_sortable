@@ -1,0 +1,60 @@
+<%= form_with(model: creator_world, class: "admin-form") do |form| %>
+  <% if creator_world.errors.any? %>
+    <div class="error-container">
+      <h3>Ci sono errori nel salvataggio:</h3>
+      <ul>
+        <% creator_world.errors.full_messages.each do |message| %>
+          <li><%= message %></li>
+        <% end %>
+      </ul>
+    </div>
+  <% end %>
+
+  <div class="form-grid">
+    <div class="form-group">
+      <%= form.label :name, "Nome" %>
+      <%= form.text_field :name, class: "form-input", autofocus: true, placeholder: "Username creator", required: true %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :slug, "Slug" %>
+      <%= form.text_field :slug, class: "form-input", placeholder: "auto dal nome" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :status, "Stato" %>
+      <%= form.select :status, CreatorWorld::STATUSES.map { |status| [status.humanize, status] }, {}, class: "form-input" %>
+    </div>
+
+    <div class="form-group" style="display: flex; flex-direction: row; gap: 1rem; align-items: center; margin-top: 1.5rem;">
+      <div class="form-checkbox-group" style="flex: 1;">
+        <%= form.check_box :active, class: "form-checkbox" %>
+        <%= form.label :active, "Attivo" %>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :owner_type, "Owner Type (opzionale)" %>
+      <%= form.text_field :owner_type, class: "form-input", placeholder: "Profile" %>
+    </div>
+
+    <div class="form-group">
+      <%= form.label :owner_id, "Owner ID (opzionale)" %>
+      <%= form.number_field :owner_id, class: "form-input", placeholder: "1" %>
+    </div>
+
+    <div class="form-group full-width">
+      <%= form.label :description, "Descrizione" %>
+      <%= form.text_area :description, rows: 4, class: "form-input", placeholder: "Descrizione interna del CreatorWorld..." %>
+    </div>
+  </div>
+
+  <p style="font-size: 0.75rem; color: #64748b; margin-top: -1rem; margin-bottom: 2rem;">
+    * Owner type e Owner ID sono opzionali: servono solo quando l'app host collega il CreatorWorld a User, Profile o un altro model.
+  </p>
+
+  <div class="form-actions">
+    <%= link_to "Annulla", creator_worlds_path, class: "btn-secondary", style: "line-height: 2.2;" %>
+    <%= form.submit "Salva", class: "btn-primary" %>
+  </div>
+<% end %>

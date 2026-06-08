@@ -1,0 +1,76 @@
+<div class="admin-page">
+  <div class="admin-container">
+    
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs-nav">
+      <%= link_to "← Superadmin Dashboard", superadmin_dashboard_path %>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+      <div>
+        <h1>Nodi Radice (Capi Albero)</h1>
+        <p style="color: #64748b; margin: 0.25rem 0 0 0;">Visualizza i nodi radice dell'albero organizzati per CreatorWorld</p>
+      </div>
+      <div class="action-cell">
+        <% if flow_tree_superadmin? %>
+          <%= link_to "Gestione Mondi", creator_worlds_path, class: "btn-secondary" %>
+        <% end %>
+      </div>
+    </header>
+
+    <!-- Nodes Table Card -->
+    <div class="table-card">
+      <div style="overflow-x: auto;">
+        <table class="dashboard-table">
+          <thead>
+            <tr>
+              <th>Titolo</th>
+              <th>CreatorWorld</th>
+              <th>Tipo Nodo</th>
+              <th>Nodi Figli</th>
+              <th>Azioni</th>
+            </tr>
+          </thead>
+          <tbody>
+            <% if @roots.any? %>
+              <% @roots.each do |node| %>
+                <tr>
+                  <td style="font-weight: 600; color: #0f172a;"><%= node.title %></td>
+                  <td>
+                    <% if node.creator_world.present? %>
+                      <strong style="color: #4f46e5;"><%= node.creator_world.display_name %></strong>
+                    <% else %>
+                      <span style="color: #94a3b8;">-</span>
+                    <% end %>
+                  </td>
+                  <td>
+                    <span class="badge primary" style="font-size: 0.7rem;">
+                      <%= node.node_type.presence || node.content_type.presence || "node" %>
+                    </span>
+                  </td>
+                  <td>
+                    <span style="font-weight: 500;"><%= node.children.merge(@visible_nodes_scope || Node.all).count %> nodi</span>
+                  </td>
+                  <td class="action-cell">
+                    <%= link_to "Scheda Pubblica", node_path(node), class: "btn-secondary" %>
+                    <% if node.creator_world.present? && can_manage_creator_world?(node.creator_world) %>
+                      <%= link_to "Gestisci Albero", tree_creator_world_node_path(node.creator_world, node), class: "btn-primary", style: "box-shadow: none;" %>
+                    <% end %>
+                  </td>
+                </tr>
+              <% end %>
+            <% else %>
+              <tr>
+                <td colspan="5" style="text-align: center; padding: 3rem; color: #64748b;">
+                  Nessun nodo radice trovato. Vai a "Gestione Mondi" per configurare un CreatorWorld e creare nodi.
+                </td>
+              </tr>
+            <% end %>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+  </div>
+</div>

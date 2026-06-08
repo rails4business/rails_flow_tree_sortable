@@ -1,0 +1,10 @@
+<div class="flowtree-role-switcher">
+  <%= form_with url: flowtree_dashboard_role_path, method: :post, local: true, class: "flowtree-role-form" do |form| %>
+    <%= form.label :role, "Ruolo", class: "flowtree-role-switcher-label" %>
+    <%= hidden_field_tag :return_to, flowtree_dashboard_selected_role_path(current_section) %>
+    <%= form.select :role,
+      flowtree_dashboard_roles.map { |role| [role[:label], role[:key], { "data-return-to": role[:path] }] },
+      { selected: current_section },
+      { class: "flowtree-role-select", onchange: "this.form.querySelector('[name=return_to]').value = this.selectedOptions[0].dataset.returnTo || window.location.pathname; this.form.requestSubmit()" } %>
+  <% end %>
+</div>

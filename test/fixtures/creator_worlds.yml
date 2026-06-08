@@ -1,0 +1,11 @@
+one:
+  name: "Mondo Uno"
+  slug: "mondo-uno"
+  status: "published"
+  active: true
+
+two:
+  name: "Mondo Due"
+  slug: "mondo-due"
+  status: "published"
+  active: true

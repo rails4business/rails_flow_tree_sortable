@@ -1,0 +1,70 @@
+<div class="admin-page">
+  <div class="admin-container">
+    
+    <!-- Breadcrumbs -->
+    <div class="breadcrumbs-nav">
+      <span style="color: #64748b;">Creator</span>
+    </div>
+
+    <!-- Header -->
+    <header class="admin-header">
+      <div>
+        <h1>Creator</h1>
+        <p style="color: #64748b; margin: 0.25rem 0 0 0;">Elenco pubblico dei creator e dei loro spazi disponibili</p>
+      </div>
+    </header>
+
+    <section class="stats-grid">
+      <% @creator_worlds.each do |creator_world| %>
+        <% roots_count = creator_world.nodes.roots.count %>
+        <%= link_to creator_world_path(creator_world), class: "dashboard-card", style: "display: flex; flex-direction: column; justify-content: space-between; text-decoration: none; color: inherit;" do %>
+          <div>
+            <div style="display: flex; justify-content: space-between; align-items: start; gap: 1rem; margin-bottom: 0.75rem;">
+              <span class="badge primary" style="font-size: 0.7rem; display: inline-flex; align-items: center; gap: 0.25rem; text-transform: uppercase;">
+                <%= creator_world_avatar_tag(creator_world) %> Creator
+              </span>
+              <span class="badge <%= creator_world.active? ? 'active' : 'inactive' %>">
+                <%= creator_world.active? ? creator_world.status.humanize : "Off" %>
+              </span>
+            </div>
+            
+            <h2 style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin: 0 0 0.5rem 0; word-break: break-all;">
+              <%= creator_world.display_name %>
+            </h2>
+
+            <% if creator_world.description.present? %>
+              <p style="font-size: 0.875rem; color: #64748b; margin: 0.5rem 0 1rem 0; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; line-height: 1.5; min-height: 2.6rem;">
+                <%= creator_world.description %>
+              </p>
+            <% else %>
+              <div style="height: 3rem;"></div>
+            <% end %>
+          </div>
+
+          <div>
+            <div style="display: flex; gap: 1rem; margin-bottom: 1.25rem;">
+              <div style="flex: 1; padding: 0.75rem; background: #f8fafc; border-radius: 0.5rem; text-align: center; border: 1px solid rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Root</span>
+                <div style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= roots_count %></div>
+              </div>
+              <div style="flex: 1; padding: 0.75rem; background: #f8fafc; border-radius: 0.5rem; text-align: center; border: 1px solid rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Nodi</span>
+                <div style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= creator_world.nodes.count %></div>
+              </div>
+              <div style="flex: 1; padding: 0.75rem; background: #f8fafc; border-radius: 0.5rem; text-align: center; border: 1px solid rgba(0,0,0,0.02);">
+                <span style="font-size: 0.75rem; color: #64748b; text-transform: uppercase; font-weight: 600;">Domini</span>
+                <div style="font-size: 1.25rem; font-weight: 700; color: #0f172a; margin-top: 0.25rem;"><%= creator_world.domains.count %></div>
+              </div>
+            </div>
+          </div>
+        <% end %>
+      <% end %>
+
+      <% if @creator_worlds.empty? %>
+        <div style="grid-column: 1 / -1; text-align: center; padding: 3rem; color: #64748b;" class="table-card">
+          Nessun creator pubblico disponibile.
+        </div>
+      <% end %>
+    </section>
+  </div>
+</div>

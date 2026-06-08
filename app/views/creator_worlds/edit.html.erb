@@ -1,0 +1,15 @@
+<div class="admin-page">
+  <div class="admin-container">
+    <div class="breadcrumbs-nav">
+      <%= link_to "← Mondi Creator", creator_worlds_path %>
+      <span style="margin: 0 0.5rem; color: #cbd5e1;">/</span>
+      <%= link_to @creator_world.display_name, creator_world_nodes_path(@creator_world) %>
+    </div>
+    
+    <header class="admin-header">
+      <h1>Modifica CreatorWorld</h1>
+    </header>
+
+    <%= render "form", creator_world: @creator_world %>
+  </div>
+</div>

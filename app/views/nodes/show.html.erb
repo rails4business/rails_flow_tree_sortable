@@ -1,0 +1,99 @@
+<% content = @node.content %>
+<% content_for :full_screen, true %>
+
+<div class="node-public-page">
+  <header class="node-public-header">
+    <nav class="node-public-breadcrumb" aria-label="Percorso">
+      <% unless current_node.present? %>
+        <%= link_to "Creator", creator_worlds_path %>
+
+        <% if @node.creator_world.present? %>
+          <span>/</span>
+          <% if can_manage_creator_world?(@node.creator_world) %>
+            <%= link_to @node.creator_world.display_name, creator_world_nodes_path(@node.creator_world) %>
+          <% else %>
+            <span><%= @node.creator_world.display_name %></span>
+          <% end %>
+        <% end %>
+      <% end %>
+
+      <% @breadcrumbs.each do |node| %>
+        <span>/</span>
+        <% if node == @node %>
+          <span aria-current="page"><%= node.title %></span>
+        <% else %>
+          <%= link_to node.title, node_path(node) %>
+        <% end %>
+      <% end %>
+    </nav>
+
+    <div class="node-public-actions">
+      <% if @node.creator_world.present? && can_manage_creator_world?(@node.creator_world) %>
+        <%= link_to "Albero", tree_creator_world_node_path(@node.creator_world, @node) %>
+        <%= link_to "Modifica", edit_creator_world_node_path(@node.creator_world, @node) %>
+      <% end %>
+    </div>
+  </header>
+
+  <div class="node-public-layout">
+    <main class="node-public-article">
+      <p class="node-public-kicker">
+        <%= @node.node_type.presence || @node.content_type.presence || "node" %>
+      </p>
+
+      <h1><%= @node.title %></h1>
+
+      <% if @node.description.present? %>
+        <p class="node-public-description">
+          <%= @node.description %>
+        </p>
+      <% end %>
+
+      <article class="node-public-content">
+        <% if content&.body_md.present? %>
+          <%= render_node_markdown(content.body_md) %>
+        <% elsif content&.body_html.present? %>
+          <%= sanitize content.body_html %>
+        <% else %>
+          <p class="node-public-empty">
+            Questo nodo non ha ancora contenuto.
+          </p>
+        <% end %>
+      </article>
+
+      <% unless @children.any? %>
+        <%= render "reading_nav",
+          previous_sibling: @previous_sibling,
+          parent_node: @parent_node,
+          next_sibling: @next_sibling %>
+      <% end %>
+    </main>
+  </div>
+
+  <% if @children.any? %>
+    <section class="node-public-children">
+      <%= render "reading_nav",
+        previous_sibling: @previous_sibling,
+        parent_node: @parent_node,
+        next_sibling: @next_sibling %>
+
+      <ol class="node-public-child-index">
+        <% @children.each do |child| %>
+          <li>
+            <a href="<%= node_path(child) %>">
+              <span><%= child.position || 1 %></span>
+
+              <div>
+                <strong><%= child.title %></strong>
+
+                <% if child.description.present? %>
+                  <p><%= truncate(child.description, length: 130) %></p>
+                <% end %>
+              </div>
+            </a>
+          </li>
+        <% end %>
+      </ol>
+    </section>
+  <% end %>
+</div>

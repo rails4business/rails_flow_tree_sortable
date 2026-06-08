@@ -1,0 +1,13 @@
+<div class="admin-page">
+  <div class="admin-container">
+    <div class="breadcrumbs-nav">
+      <%= link_to "← Mondi Creator", creator_worlds_path %>
+    </div>
+    
+    <header class="admin-header">
+      <h1>Nuovo CreatorWorld</h1>
+    </header>
+
+    <%= render "form", creator_world: @creator_world %>
+  </div>
+</div>
