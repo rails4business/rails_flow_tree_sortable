@@ -22,7 +22,7 @@
         <% if node == @node %>
           <span aria-current="page"><%= node.title %></span>
         <% else %>
-          <%= link_to node.title, node_path(node) %>
+          <%= link_to node.title, flowtree_public_node_path(node) %>
         <% end %>
       <% end %>
     </nav>
@@ -80,7 +80,7 @@
       <ol class="node-public-child-index">
         <% @children.each do |child| %>
           <li>
-            <a href="<%= node_path(child) %>">
+            <a href="<%= flowtree_public_node_path(child) %>">
               <span><%= child.position || 1 %></span>
 
               <div>

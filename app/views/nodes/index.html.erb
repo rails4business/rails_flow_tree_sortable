@@ -53,7 +53,7 @@
                     <span style="font-weight: 500;"><%= node.children.merge(@visible_nodes_scope || Node.all).count %> nodi</span>
                   </td>
                   <td class="action-cell">
-                    <%= link_to "Scheda Pubblica", node_path(node), class: "btn-secondary" %>
+                    <%= link_to "Scheda Pubblica", flowtree_public_node_path(node), class: "btn-secondary" %>
                     <% if node.creator_world.present? && can_manage_creator_world?(node.creator_world) %>
                       <%= link_to "Gestisci Albero", tree_creator_world_node_path(node.creator_world, node), class: "btn-primary", style: "box-shadow: none;" %>
                     <% end %>

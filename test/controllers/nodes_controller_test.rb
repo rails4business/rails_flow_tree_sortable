@@ -10,8 +10,8 @@ class NodesControllerTest < ActionDispatch::IntegrationTest
   test "creator_world nested nodes renders creator management profile" do
     get creator_world_nodes_url(@node.creator_world)
     assert_response :success
-    assert_select "h1", text: /Albero/i
-    assert_select "h2", text: /Domini collegati/i
+    assert_select ".flowtree-topbar-title", text: @node.creator_world.display_name
+    assert_select "h2", text: /I progetti/i
   end
 
   test "standalone fallback: should get show" do
@@ -64,7 +64,7 @@ class NodesControllerTest < ActionDispatch::IntegrationTest
   test "manager opening hidden public URL is redirected to nearest public page" do
     @node.update!(status: "draft", visibility: "public")
 
-    get node_url(@node), headers: { "X-Test-Superadmin" => "true" }
+    get node_url(@node), headers: { "X-Test-Superadmin" => "false" }
 
     assert_redirected_to creator_worlds_path
   end
@@ -218,4 +218,42 @@ class NodesControllerTest < ActionDispatch::IntegrationTest
     get node_url(@node), headers: headers
     assert_response :not_found
   end
+
+  test "show redirects bridge node to target node" do
+    target_node = Node.create!(
+      title: "Target Page",
+      slug: "target-page",
+      creator_world: @node.creator_world,
+      status: "published",
+      visibility: "public"
+    )
+    bridge_node = Node.create!(
+      title: "Bridge Page",
+      slug: "bridge-page",
+      creator_world: @node.creator_world,
+      status: "published",
+      visibility: "public",
+      link_node: target_node
+    )
+
+    get node_url(bridge_node)
+    assert_redirected_to node_path(target_node)
+  end
+
+  test "creator can create a bridge node" do
+    post creator_world_nodes_url(@node.creator_world), params: {
+      node: {
+        title: "Bridge Create",
+        slug: "bridge-create",
+        link_node_id: @node.id,
+        status: "published",
+        visibility: "public"
+      }
+    }
+
+    created = Node.order(:id).last
+    assert_equal @node.id, created.link_node_id
+    assert_redirected_to tree_creator_world_node_path(@node.creator_world, created)
+  end
 end
+

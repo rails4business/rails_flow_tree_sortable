@@ -5,7 +5,7 @@
         <%= node.node_type.presence || node.content_type %>
       </p>
 
-      <%= link_to node.title, node_path(node),
+      <%= link_to node.title, flowtree_public_node_path(node),
         class: "text-lg font-semibold text-slate-900 hover:text-blue-600" %>
     </div>
 

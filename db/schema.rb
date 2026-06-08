@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_06_01_110000) do
+ActiveRecord::Schema[8.1].define(version: 2026_06_08_140328) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -80,6 +80,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_01_110000) do
     t.bigint "creator_world_id", null: false
     t.integer "depth"
     t.text "description"
+    t.bigint "link_node_id"
     t.string "node_type", default: "node", null: false
     t.bigint "parent_id"
     t.integer "position"
@@ -90,6 +91,7 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_01_110000) do
     t.string "view_type", default: "default", null: false
     t.string "visibility", default: "public", null: false
     t.index ["creator_world_id"], name: "index_nodes_on_creator_world_id"
+    t.index ["link_node_id"], name: "index_nodes_on_link_node_id"
     t.index ["node_type"], name: "index_nodes_on_node_type"
     t.index ["parent_id"], name: "index_nodes_on_parent_id"
     t.index ["status"], name: "index_nodes_on_status"
@@ -101,5 +103,6 @@ ActiveRecord::Schema[8.1].define(version: 2026_06_01_110000) do
   add_foreign_key "domains", "nodes"
   add_foreign_key "node_contents", "nodes"
   add_foreign_key "nodes", "creator_worlds"
+  add_foreign_key "nodes", "nodes", column: "link_node_id"
   add_foreign_key "nodes", "nodes", column: "parent_id"
 end

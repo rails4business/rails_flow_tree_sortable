@@ -30,7 +30,7 @@ module ApplicationHelper
         items: [
           flowtree_nav_item("Creator", creator_worlds_path, "Elenco pubblico creator"),
           flowtree_nav_item("Portfolio", (creator_world_path(world) if world_pathable), "Show pubblico CreatorWorld"),
-          flowtree_nav_item("Nodo pubblico", (node_path(node) if node_pathable), "Scheda pubblica nodo")
+          flowtree_nav_item("Nodo pubblico", (flowtree_public_node_path(node) if node_pathable), "Scheda pubblica nodo")
         ]
       }
     ]
@@ -88,6 +88,12 @@ module ApplicationHelper
       flowtree_configured_domain_node_path(domain) ||
       flowtree_public_domain_creator_world_path(domain)
   end
+
+  def flowtree_public_node_path(node, *args)
+    return nil if node.nil?
+    node_path(node.resolve_target, *args)
+  end
+
 
   def flowtree_dashboard_title
     if defined?(@creator_world) && @creator_world.present?
@@ -154,14 +160,15 @@ module ApplicationHelper
     return if domain.node.blank?
     return unless Node.published_public.exists?(id: domain.node_id)
 
-    node_path(domain.node)
+    flowtree_public_node_path(domain.node)
   end
 
   def flowtree_configured_domain_node_path(domain)
     return if domain.node.blank?
 
-    node_path(domain.node)
+    flowtree_public_node_path(domain.node)
   end
+
 
   def flowtree_public_domain_creator_world_path(domain)
     return if domain.creator_world.blank?

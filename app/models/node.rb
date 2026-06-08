@@ -4,6 +4,7 @@ class Node < ApplicationRecord
 
   belongs_to :creator_world
   belongs_to :parent, class_name: "Node", optional: true
+  belongs_to :link_node, class_name: "Node", optional: true
   has_closure_tree order: "position", dependent: :destroy
 
   has_one :content,
@@ -29,8 +30,25 @@ class Node < ApplicationRecord
   validates :status, presence: true, inclusion: { in: STATUSES }
   validates :visibility, presence: true, inclusion: { in: VISIBILITIES }
   validate :creator_world_matches_parent
+  validate :validate_link_node_constraints
+  validate :parent_cannot_be_bridge_node
 
   scope :published_public, -> { where(status: "published", visibility: "public") }
+
+  def resolve_target
+    visited = []
+    current = self
+    while current.link_node_id.present?
+      break if visited.include?(current.link_node_id)
+      visited << current.link_node_id
+      current = current.link_node
+    end
+    current
+  end
+
+  def bridge_node?
+    link_node_id.present?
+  end
 
   private
 
@@ -64,4 +82,39 @@ class Node < ApplicationRecord
   def sync_descendant_creator_worlds
     descendants.update_all(creator_world_id: creator_world_id, updated_at: Time.current)
   end
+
+  def validate_link_node_constraints
+    return if link_node_id.blank?
+
+    if link_node_id == id
+      errors.add(:link_node_id, "non può essere il nodo stesso")
+    end
+
+    if children.any?
+      errors.add(:link_node_id, "non può essere impostato per un nodo che ha già dei figli")
+    end
+
+    if creator_world_id.present? && link_node.present? && link_node.creator_world_id != creator_world_id
+      errors.add(:link_node_id, "deve appartenere allo stesso CreatorWorld")
+    end
+
+    # Verifica cicli circolari
+    visited = [id]
+    current = link_node
+    while current.present?
+      if visited.include?(current.id)
+        errors.add(:link_node_id, "crea un ciclo/loop infinito di collegamenti")
+        break
+      end
+      visited << current.id
+      current = current.link_node
+    end
+  end
+
+  def parent_cannot_be_bridge_node
+    if parent.present? && parent.bridge_node?
+      errors.add(:parent_id, "non può essere un nodo ponte (i nodi ponte non possono avere figli)")
+    end
+  end
 end
+

@@ -29,8 +29,19 @@ class NodesController < ApplicationController
       return
     end
 
+    if @node.bridge_node?
+      target = @node.resolve_target
+      if target != @node && visible_nodes_scope.exists?(id: target.id)
+        redirect_to node_path(target), status: :found
+      else
+        redirect_hidden_node
+      end
+      return
+    end
+
     @node.build_content if @node.content.blank?
     @children = @node.children.merge(visible_nodes_scope).order(:position, :title)
+
     
     all_ancestors = @node.self_and_ancestors.reverse
     if current_node.present?
@@ -160,6 +171,19 @@ class NodesController < ApplicationController
     node = Node.find_by(id: params[:id])
     head :not_found and return if node.blank?
 
+    in_scope = if current_domain&.host == "flowpulse.net"
+      true
+    elsif current_node.present?
+      current_node.self_and_descendants.exists?(id: node.id)
+    elsif current_domain.present?
+      cw = current_domain.respond_to?(:creator_world) ? current_domain.creator_world : nil
+      cw.present? && cw.id == node.creator_world_id
+    else
+      true
+    end
+
+    head :not_found and return unless in_scope
+
     if dedicated_current_domain?
       redirect_to domain_public_fallback_path,
         alert: "Questo nodo non e pubblico. Ti ho riportato all'ingresso del dominio."
@@ -175,6 +199,7 @@ class NodesController < ApplicationController
         alert: "Questo nodo non e pubblico. Ti ho portato all'elenco Creator."
     end
   end
+
 
   def dedicated_current_domain?
     current_domain.is_a?(Domain) && current_domain.persisted? && current_domain.host != "flowpulse.net"
@@ -337,6 +362,7 @@ class NodesController < ApplicationController
       :parent_id,
       :position,
       :creator_world_id,
+      :link_node_id,
       content_attributes: [
         :id,
         :editor,
@@ -347,6 +373,7 @@ class NodesController < ApplicationController
       ]
     )
   end
+
 
   def node_layout
     return "application" if action_name == "show"

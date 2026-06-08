@@ -69,6 +69,60 @@
         </div>
 
         <div class="node-field">
+          <%= form.label :link_node_id, "Nodo Ponte (Scorciatoia)" %>
+          <div data-controller="autocomplete" style="position: relative;">
+            <%= form.hidden_field :link_node_id, data: { autocomplete_target: "hidden" } %>
+            
+            <div style="position: relative; display: flex; align-items: center;">
+              <input 
+                type="text" 
+                class="node-input" 
+                placeholder="Cerca un nodo..." 
+                data-autocomplete-target="input" 
+                data-action="input->autocomplete#onInput focus->autocomplete#showResults blur->autocomplete#onBlur"
+                value="<%= node.link_node&.title %>"
+                autocomplete="off"
+                style="padding-right: 2rem;"
+              >
+              
+              <button 
+                type="button" 
+                data-autocomplete-target="clearBtn"
+                data-action="click->autocomplete#clear" 
+                class="hidden"
+                style="position: absolute; right: 0.75rem; border: none; background: transparent; cursor: pointer; color: #94a3b8; font-size: 1.25rem; display: flex; align-items: center; justify-content: center; height: 100%; width: 1.5rem; outline: none;"
+                aria-label="Cancella selezione"
+              >
+                ×
+              </button>
+            </div>
+
+            <div 
+              data-autocomplete-target="results" 
+              class="hidden"
+              style="position: absolute; z-index: 50; left: 0; right: 0; margin-top: 0.25rem; max-height: 15rem; overflow-y: auto; border: 1px solid #e2e8f0; border-radius: 0.375rem; background-color: #ffffff; box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1), 0 4px 6px -4px rgba(0,0,0,0.1); padding: 0.25rem 0;"
+            >
+              <% (node.persisted? ? @creator_world.nodes.where.not(id: node.id) : @creator_world.nodes).order(:title).each do |n| %>
+                <div 
+                  data-action="mousedown->autocomplete#select" 
+                  data-id="<%= n.id %>" 
+                  data-title="<%= n.title %>"
+                  style="cursor: pointer; padding: 0.5rem 1rem; color: #334155;"
+                  onmouseover="this.style.backgroundColor='#f1f5f9'; this.style.color='#1e293b';"
+                  onmouseout="this.style.backgroundColor='transparent'; this.style.color='#334155';"
+                >
+                  <%= n.title %>
+                </div>
+              <% end %>
+            </div>
+          </div>
+          <p class="node-side-note">
+            Se impostato, farà da ponte verso la destinazione e non potrà avere figli.
+          </p>
+        </div>
+
+
+        <div class="node-field">
           <%= form.label :node_type, "Tipo nodo" %>
           <%= form.select :node_type,
             %w[node folder page note section document],

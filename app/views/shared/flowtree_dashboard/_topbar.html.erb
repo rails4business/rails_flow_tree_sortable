@@ -1,9 +1,21 @@
 <label for="flowtree-sidebar-toggle" class="flowtree-sidebar-open" aria-label="Apri menu">Menu</label>
 
-<div class="flowtree-topbar-heading">
-  <div class="flowtree-topbar-title"><%= flowtree_dashboard_title %></div>
-  <div class="flowtree-topbar-subtitle"><%= flowtree_dashboard_subtitle %></div>
-</div>
+<% if content_for?(:topbar_heading) %>
+  <div class="flowtree-topbar-heading">
+    <%= yield :topbar_heading %>
+  </div>
+<% else %>
+  <div class="flowtree-topbar-heading">
+    <div class="flowtree-topbar-title"><%= flowtree_dashboard_title %></div>
+    <div class="flowtree-topbar-subtitle"><%= flowtree_dashboard_subtitle %></div>
+  </div>
+<% end %>
+
+<% if content_for?(:topbar_actions) %>
+  <div class="flowtree-topbar-actions">
+    <%= yield :topbar_actions %>
+  </div>
+<% end %>
 
 <%= form_with url: flowtree_dashboard_domain_path, method: :post, local: true, class: "flowtree-domain-switcher" do |form| %>
   <%= hidden_field_tag :return_to, request.fullpath %>

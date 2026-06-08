@@ -2,7 +2,7 @@
   <nav class="node-public-reading-nav" aria-label="Navigazione di lettura">
     <div class="node-public-book-nav">
       <% if previous_sibling.present? %>
-        <a href="<%= node_path(previous_sibling) %>" class="node-public-book-link node-public-book-prev" aria-label="Precedente: <%= previous_sibling.title %>">
+        <a href="<%= flowtree_public_node_path(previous_sibling) %>" class="node-public-book-link node-public-book-prev" aria-label="Precedente: <%= previous_sibling.title %>">
           <span class="node-public-book-arrow" aria-hidden="true">&lt;</span>
           <span>Precedente</span>
           <strong><%= previous_sibling.title %></strong>
@@ -12,7 +12,7 @@
       <% end %>
 
       <% if parent_node.present? %>
-        <a href="<%= node_path(parent_node) %>" class="node-public-book-link node-public-book-up" aria-label="Su: <%= parent_node.title %>">
+        <a href="<%= flowtree_public_node_path(parent_node) %>" class="node-public-book-link node-public-book-up" aria-label="Su: <%= parent_node.title %>">
           <span class="node-public-book-arrow" aria-hidden="true">^</span>
           <span>Su</span>
           <strong><%= parent_node.title %></strong>
@@ -22,7 +22,7 @@
       <% end %>
 
       <% if next_sibling.present? %>
-        <a href="<%= node_path(next_sibling) %>" class="node-public-book-link node-public-book-next" aria-label="Successivo: <%= next_sibling.title %>">
+        <a href="<%= flowtree_public_node_path(next_sibling) %>" class="node-public-book-link node-public-book-next" aria-label="Successivo: <%= next_sibling.title %>">
           <span class="node-public-book-arrow" aria-hidden="true">&gt;</span>
           <span>Successivo</span>
           <strong><%= next_sibling.title %></strong>

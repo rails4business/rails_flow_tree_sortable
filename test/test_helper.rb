@@ -15,10 +15,11 @@ module ActiveSupport
 end
 
 class DummyDomain
-  attr_accessor :host, :node
+  attr_accessor :host, :node, :creator_world
   def initialize(host, node = nil)
     @host = host
     @node = node
+    @creator_world = node&.creator_world
   end
 end
 

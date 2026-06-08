@@ -37,7 +37,7 @@ class CreatorWorldsControllerTest < ActionDispatch::IntegrationTest
     get creator_world_url(@world)
     assert_response :success
     assert_select "h1", text: @world.display_name
-    assert_select "h2", text: /Domini collegati/i
+    assert_select "h2", text: /I progetti/i
   end
 
   test "creator_world show renders domains as public url cards" do
@@ -140,9 +140,9 @@ class CreatorWorldsControllerTest < ActionDispatch::IntegrationTest
   test "standalone fallback: should get profile settings and domains list" do
     get profile_creator_world_url(@world)
     assert_response :success
-    assert_select "h1", text: /Albero/i
-    assert_select "h3", text: /Dettagli CreatorWorld/i
-    assert_select "h2", text: /Domini collegati/i
+    assert_select "span", text: /Albero/i
+    assert_select "h3", text: /Dettagli Creator/i
+    assert_select "h2", text: /I progetti/i
   end
 
   test "owned creator_world profile rejects anonymous access" do

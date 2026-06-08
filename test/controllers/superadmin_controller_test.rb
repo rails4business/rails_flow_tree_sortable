@@ -21,9 +21,9 @@ class SuperadminControllerTest < ActionDispatch::IntegrationTest
     assert_response :success
     assert_select "h1", text: /Superadmin Dashboard/i
     assert_select "h2", text: /Pagine per Ruolo/i
-    assert_select "h3", text: /Superadmin/i
-    assert_select "h3", text: /World Creator/i
-    assert_select "h3", text: /Utente Normale/i
+    assert_select "span.badge", text: /Superadmin/i
+    assert_select "span.badge", text: /World Creator/i
+    assert_select "span.badge", text: /Utente Normale/i
     assert_select "td", text: /Profilo gestione mondo/i
     assert_select "td", text: /Elenco pubblico creator/i
     assert_select "td", text: /Portfolio pubblico mondo/i

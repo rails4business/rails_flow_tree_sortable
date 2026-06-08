@@ -102,6 +102,11 @@ class ApplicationController < ActionController::Base
   helper_method :can_manage_creator_world?, :can_access_creator_world_management?, :flow_tree_superadmin?
 
   def set_test_current_context
+    Current.domain = nil
+    Current.node = nil
+    Current.user = nil
+    Current.profile = nil
+
     if request.headers["X-Test-Domain-Host"].present?
       db_domain = Domain.find_by(hostname: request.headers["X-Test-Domain-Host"])
       Current.domain = db_domain || DummyDomain.new(request.headers["X-Test-Domain-Host"])
