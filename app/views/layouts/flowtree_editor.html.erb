@@ -49,23 +49,15 @@
         <%= render "shared/flowtree_editor/topbar" %>
       </header>
 
-      <% if notice = flash[:notice] %>
-        <div class="flowtree-editor-flash">
-          <p class="flowtree-flash flowtree-flash-notice"><%= notice %></p>
-        </div>
-      <% end %>
-
-      <% if alert = flash[:alert] %>
-        <div class="flowtree-editor-flash">
-          <p class="flowtree-flash flowtree-flash-alert"><%= alert %></p>
-        </div>
-      <% end %>
+      <%= render "shared/flowtree_editor/flash" %>
 
       <div class="flowtree-editor-frame">
         <%= render "shared/flowtree_editor/sidebar" %>
 
         <main class="tree-main flowtree-editor-main">
-          <%= yield %>
+          <%= turbo_frame_tag "node_workspace", data: { turbo_action: "advance" } do %>
+            <%= yield %>
+          <% end %>
         </main>
       </div>
     </div>

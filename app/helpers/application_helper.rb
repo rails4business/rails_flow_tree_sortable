@@ -10,27 +10,21 @@ module ApplicationHelper
         label: "Superadmin",
         role: "superadmin",
         items: [
-          flowtree_nav_item("Dashboard", superadmin_dashboard_path, "Diagnostica e mappa ruoli"),
-          flowtree_nav_item("Nuovo Creatore", new_creator_world_path, "Crea un CreatorWorld"),
-          flowtree_nav_item("Domini", domains_path, "Gestione domini globale")
+          flowtree_nav_item("Dashboard", superadmin_dashboard_path, "Pannello di controllo e diagnostica")
         ]
       },
       {
         label: "CreatorWorld",
         role: "creator_world",
         items: [
-          flowtree_nav_item("Profilo gestione", (profile_creator_world_path(world) if world_pathable), "Dettagli, domini e albero"),
-          flowtree_nav_item("Vista nodi", (creator_world_nodes_path(world) if world_pathable), "Nodi del CreatorWorld"),
-          flowtree_nav_item("Nuovo nodo", (new_creator_world_node_path(world) if world_pathable), "Crea un root node")
+          flowtree_nav_item("Gestione Canale", (profile_creator_world_path(world) if world_pathable), "Dettagli, domini e albero dei nodi")
         ]
       },
       {
         label: "Utente",
         role: "public_user",
         items: [
-          flowtree_nav_item("Creator", creator_worlds_path, "Elenco pubblico creator"),
-          flowtree_nav_item("Portfolio", (creator_world_path(world) if world_pathable), "Show pubblico CreatorWorld"),
-          flowtree_nav_item("Nodo pubblico", (flowtree_public_node_path(node) if node_pathable), "Scheda pubblica nodo")
+          flowtree_nav_item("Elenco Creator", creator_worlds_path, "Directory pubblica dei creator")
         ]
       }
     ]

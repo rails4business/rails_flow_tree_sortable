@@ -1,23 +1,45 @@
 <% content_for :full_screen, true %>
 
-<% content_for :topbar_heading do %>
-  <div class="flex items-center gap-2 sm:gap-3 text-slate-400">
-    <%= link_to "← Torna all’albero",
-      @parent ? tree_creator_world_node_path(@creator_world, @parent.root) : creator_world_nodes_path(@creator_world),
-      class: "text-xs sm:text-sm font-semibold text-blue-600 hover:text-blue-500 whitespace-nowrap" %>
-    <span class="text-xs sm:text-sm">/</span>
-    <h1 class="text-xs sm:text-base font-bold text-slate-950 whitespace-nowrap">Nuovo nodo</h1>
-    <% if @parent %>
-      <span class="hidden sm:inline-block rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600 truncate max-w-[120px] md:max-w-xs" title="Figlio di <%= @parent.title %>">
-        Figlio di <%= @parent.title %>
-      </span>
-    <% end %>
-  </div>
+<% unless turbo_frame_request? %>
+  <% content_for :topbar_heading do %>
+    <div class="flex items-center gap-2 text-sm">
+      <%= link_to "← Torna all’albero",
+        @parent ? tree_creator_world_node_path(@creator_world, @parent.root) : creator_world_nodes_path(@creator_world),
+        class: "font-semibold text-blue-600 hover:text-blue-500",
+        data: { turbo_frame: @parent ? "node_workspace" : "_top" } %>
+      <span class="text-slate-300">/</span>
+      <span class="font-bold text-slate-800">Nuovo nodo</span>
+      <% if @parent %>
+        <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+          Figlio di <%= @parent.title %>
+        </span>
+      <% end %>
+    </div>
+  <% end %>
 <% end %>
 
-<div class="node-editor-page">
-  <div class="node-editor-shell">
-    <%= render "form", node: @node %>
-  </div>
-</div>
+<%= turbo_frame_tag "node_workspace" do %>
+  <div class="node-editor-page">
+    <% if turbo_frame_request? %>
+      <div class="mb-6 pb-4 border-b border-slate-200">
+        <%= link_to "← Torna all’albero",
+          @parent ? tree_creator_world_node_path(@creator_world, @parent.root) : creator_world_nodes_path(@creator_world),
+          class: "text-sm font-semibold text-blue-600 hover:text-blue-500",
+          data: { turbo_frame: @parent ? "node_workspace" : "_top" } %>
+        
+        <div class="mt-2 flex items-center gap-3">
+          <h1 class="text-2xl font-bold text-slate-950">Nuovo nodo</h1>
+          <% if @parent %>
+            <span class="rounded bg-slate-100 px-2 py-0.5 text-xs font-semibold text-slate-600">
+              Figlio di <%= @parent.title %>
+            </span>
+          <% end %>
+        </div>
+      </div>
+    <% end %>
 
+    <div class="node-editor-shell">
+      <%= render "form", node: @node %>
+    </div>
+  </div>
+<% end %>

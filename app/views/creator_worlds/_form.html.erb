@@ -54,7 +54,7 @@
   </p>
 
   <div class="form-actions">
-    <%= link_to "Annulla", creator_worlds_path, class: "btn-secondary", style: "line-height: 2.2;" %>
+    <%= link_to "Annulla", (creator_world.persisted? ? profile_creator_world_path(creator_world) : superadmin_dashboard_path), class: "btn-secondary", style: "line-height: 2.2;" %>
     <%= form.submit "Salva", class: "btn-primary" %>
   </div>
 <% end %>

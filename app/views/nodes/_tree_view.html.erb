@@ -9,6 +9,7 @@
     <div
       class="tree-item"
       data-node-id="<%= node.id %>"
+      id="tree_node_<%= node.id %>"
     >
       <details
         class="group"
@@ -43,6 +44,7 @@
 
           <%= link_to tree_creator_world_node_path(@creator_world, node),
             class: "truncate font-medium flex items-center gap-1.5",
+            data: { turbo_frame: "node_workspace" },
             onclick: "event.stopPropagation()" do %>
             <span><%= node.title %></span>
             <% if node.bridge_node? %>
@@ -54,7 +56,7 @@
 
           <%= link_to "✎", edit_creator_world_node_path(@creator_world, node),
             class: "tree-action-button ml-auto hidden h-6 w-6 items-center justify-center rounded-md text-sm font-bold text-slate-400 hover:bg-blue-50 hover:text-blue-600",
-            data: { tree_target: "treeAction" },
+            data: { tree_target: "treeAction", turbo_frame: "node_workspace" },
             onclick: "event.stopPropagation()" %>
 
           <%= button_to "×", creator_world_node_path(@creator_world, node),
@@ -72,7 +74,7 @@
           <% unless node.bridge_node? %>
             <%= link_to "+", new_creator_world_node_path(@creator_world, parent_id: node.id),
               class: "tree-action-button hidden h-6 w-6 items-center justify-center rounded-md text-sm font-bold text-slate-400 hover:bg-slate-100 hover:text-slate-700",
-              data: { tree_target: "treeAction" },
+              data: { tree_target: "treeAction", turbo_frame: "node_workspace" },
               onclick: "event.stopPropagation()" %>
           <% end %>
         </summary>

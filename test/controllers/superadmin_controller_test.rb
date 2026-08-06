@@ -17,7 +17,7 @@ class SuperadminControllerTest < ActionDispatch::IntegrationTest
       ApplicationController.send(:remove_method, :current_user)
     end
 
-    get superadmin_dashboard_url
+    get superadmin_dashboard_url(tab: "guide")
     assert_response :success
     assert_select "h1", text: /Superadmin Dashboard/i
     assert_select "h2", text: /Pagine per Ruolo/i

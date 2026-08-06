@@ -11,10 +11,12 @@
   class="tree-sidebar overflow-auto bg-slate-50 p-4"
   aria-label="Albero nodi"
 >
-  <%= render "nodes/tree_view",
-    tree: @tree,
-    parent_id: @root&.parent_id,
-    current_node: @node %>
+  <div id="tree_sidebar_content">
+    <%= render "nodes/tree_view",
+      tree: @tree,
+      parent_id: @root&.parent_id,
+      current_node: @node %>
+  </div>
 </aside>
 
 <div

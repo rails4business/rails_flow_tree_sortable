@@ -126,7 +126,21 @@ class NodesController < ApplicationController
     end
 
     if @node.save
-      redirect_to tree_creator_world_node_path(@creator_world, @node), notice: "Nodo creato."
+      respond_to do |format|
+        format.html { redirect_to tree_creator_world_node_path(@creator_world, @node), notice: "Nodo creato." }
+        format.turbo_stream do
+          @root = @node.root
+          @tree = @root.hash_tree
+          @children = @node.children.order(:position, :title)
+          @active_tab = "node"
+          flash.now[:notice] = "Nodo creato."
+          render turbo_stream: [
+            turbo_stream.replace("tree_sidebar_content", partial: "nodes/tree_view", locals: { tree: @tree, parent_id: @root.parent_id, current_node: @node }),
+            turbo_stream.replace("node_workspace", template: "nodes/tree"),
+            turbo_stream.replace("flowtree_flash_container", partial: "shared/flowtree_editor/flash")
+          ]
+        end
+      end
     else
       @parent = @node.parent
       load_creator_worlds
@@ -150,7 +164,21 @@ class NodesController < ApplicationController
     end
 
     if @node.save
-      redirect_to tree_creator_world_node_path(@creator_world, @node), notice: "Nodo aggiornato."
+      respond_to do |format|
+        format.html { redirect_to tree_creator_world_node_path(@creator_world, @node), notice: "Nodo aggiornato." }
+        format.turbo_stream do
+          @root = @node.root
+          @tree = @root.hash_tree
+          @children = @node.children.order(:position, :title)
+          @active_tab = "node"
+          flash.now[:notice] = "Nodo aggiornato."
+          render turbo_stream: [
+            turbo_stream.replace("tree_sidebar_content", partial: "nodes/tree_view", locals: { tree: @tree, parent_id: @root.parent_id, current_node: @node }),
+            turbo_stream.replace("node_workspace", template: "nodes/tree"),
+            turbo_stream.replace("flowtree_flash_container", partial: "shared/flowtree_editor/flash")
+          ]
+        end
+      end
     else
       load_creator_worlds
       render :edit, status: :unprocessable_entity
@@ -159,10 +187,30 @@ class NodesController < ApplicationController
 
   def destroy
     root = @node.root
+    is_root = (root == @node)
 
     @node.destroy!
 
-    redirect_to after_destroy_path(root), notice: "Nodo eliminato."
+    respond_to do |format|
+      format.html { redirect_to after_destroy_path(root), notice: "Nodo eliminato." }
+      format.turbo_stream do
+        if is_root
+          render html: "<script>window.location.href='#{creator_world_nodes_path(@creator_world)}'</script>".html_safe
+        else
+          @node = root
+          @root = root
+          @tree = @root.hash_tree
+          @children = @node.children.order(:position, :title)
+          @active_tab = "node"
+          flash.now[:notice] = "Nodo eliminato."
+          render turbo_stream: [
+            turbo_stream.replace("tree_sidebar_content", partial: "nodes/tree_view", locals: { tree: @tree, parent_id: @root.parent_id, current_node: @node }),
+            turbo_stream.replace("node_workspace", template: "nodes/tree"),
+            turbo_stream.replace("flowtree_flash_container", partial: "shared/flowtree_editor/flash")
+          ]
+        end
+      end
+    end
   end
 
   private

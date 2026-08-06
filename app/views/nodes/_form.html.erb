@@ -14,8 +14,16 @@
     </div>
   <% end %>
 
+  <input type="checkbox" id="node-settings-toggle" class="node-settings-checkbox hidden" checked />
+
   <div class="node-compose-layout">
     <section class="node-compose-main">
+      <div class="flex justify-end mb-4">
+        <label for="node-settings-toggle" class="node-settings-toggle-btn cursor-pointer inline-flex items-center gap-1.5 text-xs font-semibold text-slate-500 hover:text-slate-700 bg-slate-100 hover:bg-slate-200 border border-slate-200 rounded-md px-2.5 py-1.5 transition select-none">
+          <span>⚙️ Impostazioni</span>
+        </label>
+      </div>
+
       <div class="node-title-field">
         <%= form.label :title, "Titolo", class: "sr-only" %>
         <%= form.text_field :title,
@@ -172,17 +180,19 @@
         </section>
       <% end %>
 
-      <details class="node-side-section node-advanced-panel">
-        <summary>Legacy</summary>
+      <% if flow_tree_superadmin? %>
+        <details class="node-side-section node-advanced-panel">
+          <summary>Legacy</summary>
 
-        <div class="node-field">
-          <%= form.label :content_type, "Tipo legacy" %>
-          <%= form.select :content_type,
-            %w[world sea nautical_chart archipelago island island_part metro_map metro_line metro_station experience page],
-            {},
-            class: "node-input" %>
-        </div>
-      </details>
+          <div class="node-field">
+            <%= form.label :content_type, "Tipo legacy" %>
+            <%= form.select :content_type,
+              %w[world sea nautical_chart archipelago island island_part metro_map metro_line metro_station experience page],
+              {},
+              class: "node-input" %>
+          </div>
+        </details>
+      <% end %>
     </aside>
   </div>
 

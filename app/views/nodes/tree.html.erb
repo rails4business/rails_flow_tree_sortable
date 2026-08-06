@@ -1,7 +1,8 @@
 <% content_for :full_screen, true %>
 <% tree_query = params.permit(:editing).to_h.symbolize_keys %>
 
-<% if @active_tab == "node" %>
+<%= turbo_frame_tag "node_workspace" do %>
+  <% if @active_tab == "node" %>
           <section class="border-b border-slate-200 pb-6">
             <p class="text-sm font-semibold uppercase tracking-wide text-blue-600">
               <%= @node.node_type.presence || @node.content_type.presence || "node" %>
@@ -35,7 +36,8 @@
               </h3>
 
               <%= link_to "+ Nuovo nodo", new_creator_world_node_path(@creator_world, parent_id: @node.id),
-                class: "rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500" %>
+                class: "rounded-md bg-blue-600 px-3 py-2 text-sm font-semibold text-white hover:bg-blue-500",
+                data: { turbo_frame: "node_workspace" } %>
             </div>
 
             <% if @children.any? %>
@@ -83,7 +85,8 @@
                         content_tag(:h4, child.title,
                           class: "mt-1 truncate font-semibold text-slate-950")
                       ]), tree_creator_world_node_path(@creator_world, child, tree_query.merge(tab: "node")),
-                        class: "min-w-0 flex-1" %>
+                        class: "min-w-0 flex-1",
+                        data: { turbo_frame: "node_workspace" } %>
 
                       <span class="inline-flex h-6 min-w-6 items-center justify-center rounded bg-slate-100 px-2 text-xs font-bold text-slate-500">
                         <%= child.position || 0 %>
@@ -112,7 +115,8 @@
               </div>
 
               <%= link_to "Modifica content", edit_creator_world_node_path(@creator_world, @node),
-                class: "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100" %>
+                class: "rounded-md border border-slate-300 bg-white px-3 py-2 text-sm font-semibold text-slate-700 hover:bg-slate-100",
+                data: { turbo_frame: "node_workspace" } %>
             </div>
 
             <% if @node.content&.body_md.present? || @node.content&.body_html.present? %>
@@ -132,9 +136,13 @@
                 </div>
               <% end %>
             <% else %>
-              <p class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-4 text-sm text-slate-500">
-                Questo nodo non ha ancora contenuto.
-              </p>
+              <div class="rounded-lg border border-dashed border-slate-300 bg-slate-50 p-8 text-center">
+                <p class="text-sm text-slate-500 mb-4">Questo nodo non ha ancora alcun contenuto testuale.</p>
+                <%= link_to "✍️ Scrivi contenuto", edit_creator_world_node_path(@creator_world, @node),
+                  class: "rounded-md bg-blue-600 px-4 py-2 text-sm font-semibold text-white hover:bg-blue-500 transition shadow-sm inline-flex items-center gap-1.5",
+                  data: { turbo_frame: "node_workspace" } %>
+              </div>
             <% end %>
           </section>
+  <% end %>
 <% end %>

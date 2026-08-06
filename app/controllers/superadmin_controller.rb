@@ -8,7 +8,7 @@ class SuperadminController < ApplicationController
     @total_nodes = Node.count
     @total_contents = NodeContent.count
     @total_domains = Domain.count
-    @domains = Domain.order(:hostname).limit(5)
+    @domains = Domain.order(:hostname)
     @sample_creator_world = @creator_worlds.first
     @sample_public_node = Node.published_public.order(:id).first
   end
